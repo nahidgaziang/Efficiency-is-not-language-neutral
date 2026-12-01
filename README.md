@@ -3,8 +3,10 @@
 Code for the study *Efficiency Is Not Language-Neutral: Per-Language Auditing and Calibration of Multilingual Dense
 Retrieval* (manuscript submitted to ACM Transactions on Information Systems).
 
-Author: Nahid Gazi ([ORCID 0009-0006-1661-9985](https://orcid.org/0009-0006-1661-9985)), Department of Computer Science
-and Engineering, Shahjalal University of Science and Technology, Sylhet, Bangladesh
+Authors: Nahid Gazi ([ORCID 0009-0006-1661-9985](https://orcid.org/0009-0006-1661-9985)), Tanzim Hasan Prappo
+([ORCID 0009-0006-7898-7249](https://orcid.org/0009-0006-7898-7249)) and M. Shahidur Rahman
+([ORCID 0000-0001-5635-4105](https://orcid.org/0000-0001-5635-4105)), Department of Computer Science and Engineering,
+Shahjalal University of Science and Technology, Sylhet, Bangladesh
 
 Archived releases: all versions [10.5281/zenodo.23434744](https://doi.org/10.5281/zenodo.23434744); v1.0.0
 [10.5281/zenodo.23434745](https://doi.org/10.5281/zenodo.23434745).

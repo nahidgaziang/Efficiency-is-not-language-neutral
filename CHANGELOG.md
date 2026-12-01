@@ -15,6 +15,7 @@
 - The figure scripts and `paper_figures/style.py` draw in the paper's final style (tab10 colors, framed axes and legends); data and values are unchanged.
 - In `CODE/r5_common.py`, the gate's fallback check of the processor counters, which needs a thermal supervisor specific to the machine of the stored runs, is replaced by "not hot", so the gate passes at once. The gate only delayed units and never changed a result.
 - README: stage 16 (fifth round); the numbers, tables and figures of the paper are now stage 17.
+- `CITATION.cff` and the README list the three authors of the study.
 
 ## 1.3.0 (2026-11-14)
 
