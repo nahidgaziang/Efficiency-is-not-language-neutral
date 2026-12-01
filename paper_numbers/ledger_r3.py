@@ -588,8 +588,8 @@ def r4(L):
     a("rFourTqMinilmHi", r.price_upper, src=sp + "; MiniLM-L12, upper bound (that language at float storage)")
     other = t9[~(t9.lossy & t9.exact)]
     assert sorted(other.model) == ["minilm", "qwen3e4b_ep"]
-    a("rFourTqOtherAtLeast", float(np.floor(100 * other.price_lower.min())) / 100,
-      src=sp + "; lowest lower bound of the two models without an exact price, rounded down for an 'at least' statement")
+    a("rFourTqOtherAtLeast", float(np.floor(10 * other.price_lower.min())) / 10, d=1,
+      src=sp + "; lowest lower bound of the two models without an exact price, rounded down to one decimal for an 'at least' statement consistent with the two-decimal bounds")
     n("rFourTqOther", len(other), sp + "; TurboQuant-style models at 0.90 without an exact lossy price (MiniLM-L12, Qwen3-Emb-4B)")
     L.add_word("rFourTqOther")
     t95 = P[(P.family == "tq") & (P.target == 0.95)]
@@ -813,6 +813,65 @@ def r4(L):
     n("rFourDakLiteral", ms["literal_rule_would_also_remove"], "DATA/r4/manifest_sentences.json; removed in addition under the literal rule (D-R4-3)")
 
 
+def r5(L):
+    R5 = os.path.join(L.R, "r5")
+    reg = "EXPERIMENT_PLAN §29 (registered 2026-11-27 04:22:21)"
+
+    def a(key, v, d=3, src="", claim="R5"):
+        L.add(key, v, d, source=src, claim=claim)
+
+    def n(key, v, src, claim="R5"):
+        L.add(key, int(v), kind="int", source=src, claim=claim)
+
+    s1 = "RESULTS/r5/l1/summary.csv, decision.json (" + reg + ")"
+    S = pd.read_csv(os.path.join(R5, "l1", "summary.csv"))
+    d1 = L.rjson("r5", "l1", "decision.json")
+    assert len(S) == d1["cells"] == 16 and int(S.cal_serves_every_language.sum()) == d1["cells_serving_cal"] and not d1["supported"]
+    n("rFiveLOneCells", d1["cells"], s1)
+    n("rFiveLOneServeCal", d1["cells_serving_cal"], s1)
+    n("rFiveLOneViolRaw", S.raw_violating_median.sum(), s1 + "; violating languages, medians over splits, summed over cells")
+    n("rFiveLOneViolUnit", S.unit_violating_median.sum(), s1)
+    n("rFiveLOneViolCal", S.cal_violating_median.sum(), s1)
+    n("rFiveLOneViolCellsCal", (S.cal_violating_median > 0).sum(), s1 + "; cells where some language still violates")
+    n("rFiveLOneLeOneCal", (S.cal_violating_median <= 1).sum(), s1 + "; cells with at most one violating language")
+    q = S[(S.model == "qwen3e4b_ep") & (S.tau == 0.90)].iloc[0]
+    a("rFiveLOneQwenWorstRaw", q.raw_worst_fid_median, src=s1 + "; Qwen3-Emb-4B, tau 0.90")
+    a("rFiveLOneQwenWorstCal", q.cal_worst_fid_median, src=s1)
+    n("rFiveLOneQwenViolRaw", q.raw_violating_median, s1)
+    n("rFiveLOneQwenViolCal", q.cal_violating_median, s1)
+    L.add("rFiveLOneQwenHigherPct", 100 * q.raw_lost_to_higher_rate_share, 0, "percent", source=s1 + "; lost top-1 hits won by a block coded at more bits", claim="R5")
+
+    s2 = "RESULTS/r5/l2/cells.csv, decision.json (" + reg + ")"
+    C = pd.read_csv(os.path.join(R5, "l2", "cells.csv"))
+    d2 = L.rjson("r5", "l2", "decision.json")
+    Ls = C[C.lossy]
+    assert len(C) == d2["cells"] and len(Ls) == d2["lossy_cells"] and int((Ls.C1p & Ls.C1_beyond_noise).sum()) == d2["lossy_cells_primary_and_beyond_noise"] and d2["supported"]
+    n("rFiveLTwoCells", len(C), s2)
+    n("rFiveLTwoModels", C.model.nunique(), s2)
+    L.add_word("rFiveLTwoModels")
+    n("rFiveLTwoLossy", len(Ls), s2)
+    n("rFiveLTwoPrimary", Ls.C1p.sum(), s2)
+    n("rFiveLTwoBeyond", d2["lossy_cells_primary_and_beyond_noise"], s2)
+    n("rFiveLTwoHolm", d2["lossy_cells_holm_beyond"], s2)
+    n("rFiveLTwoLangMin", C.n_lang.min(), s2 + "; eligible query languages per model")
+    n("rFiveLTwoLangMax", C.n_lang.max(), s2)
+    a("rFiveLTwoRho", d2["median_spearman_gap_lplus_lossy"], 2, s2 + "; median Spearman of the top-1/top-2 gap and l+ over lossy cells")
+    own = Ls.dropna(subset=["own_language_gap"])
+    a("rFiveLTwoGapRatio", float((own.gap / own.own_language_gap).median()), 2, s2 + "; median ratio of the shared-index gap to the own-language gap")
+    n("rFiveLTwoLarger", (own.gap > own.own_language_gap).sum(), s2)
+    n("rFiveLTwoComparable", len(own), s2)
+    b = Ls[Ls.family == "bin_gc"]
+    a("rFiveLTwoBinGap", b.gap.median(), src=s2 + "; centered binary codes")
+    a("rFiveLTwoBinOwn", b.own_language_gap.median(), src=s2)
+    p = Ls[Ls.family == "pq"]
+    a("rFiveLTwoPqGap", p.gap.median(), src=s2 + "; PQ")
+    a("rFiveLTwoPqOwn", p.own_language_gap.median(), src=s2)
+    g = C[(C.model == "bgem3") & (C.family == "pq") & (C.budget_bytes == 16)].iloc[0]
+    a("rFiveLTwoBgemMean", g.mean_ret, src=s2 + "; BGE-M3 PQ16")
+    a("rFiveLTwoBgemWorst", g.worst_ret, src=s2)
+    L.add("rFiveLTwoBgemWorstLang", g.worst_lang.replace("_", "\\_"), source=s2, claim="R5")
+
+
 def run(L):
-    for f in (a2, a1, s8, rv, r3, d7, d6, nb, d6judge, hay, poln, r4):
+    for f in (a2, a1, s8, rv, r3, d7, d6, nb, d6judge, hay, poln, r4, r5):
         f(L)

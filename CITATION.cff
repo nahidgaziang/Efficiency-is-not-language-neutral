@@ -12,5 +12,5 @@ identifiers:
     description: "Zenodo concept DOI (all versions)"
 repository-code: "https://github.com/nahidgaziang/Efficiency-is-not-language-neutral"
 type: software
-version: 1.3.0
-date-released: 2026-11-14
+version: 1.4.0
+date-released: 2026-12-01

@@ -1,5 +1,21 @@
 # Changelog
 
+## 1.4.0 (2026-12-01)
+
+### Added
+- Fifth round of analyses (stage 16 of the README):
+  - `CODE/r5_l1.py`: rate calibration of the pooled Belebele index with per-language budgets, evaluated exactly from the stored block statistics of `CODE/r4_p4.py`;
+  - `CODE/r5_l2.py`, `CODE/r5_l2_analysis.py`: one shared English index for the questions of all 122 Belebele variants, with the registered rule and the order-statistics noise null of `CODE/assurance_c1_c2.py`;
+  - `CODE/r5_common.py`: shared helpers of the round.
+  - Outputs go to `RESULTS/r5/`.
+- `paper_figures/tables_r5.py`: the detail tables of the fifth round in the online supplement.
+- Ledger entries for the fifth round (`paper_numbers/ledger_r3.py`, function `r5`) and for exact rescoring of binary codes and the reader's damaged languages (`paper_numbers/ledger.py`).
+
+### Changed
+- The figure scripts and `paper_figures/style.py` draw in the paper's final style (tab10 colors, framed axes and legends); data and values are unchanged.
+- In `CODE/r5_common.py`, the gate's fallback check of the processor counters, which needs a thermal supervisor specific to the machine of the stored runs, is replaced by "not hot", so the gate passes at once. The gate only delayed units and never changed a result.
+- README: stage 16 (fifth round); the numbers, tables and figures of the paper are now stage 17.
+
 ## 1.3.0 (2026-11-14)
 
 Includes all changes listed under 1.2.0, which was not released separately.

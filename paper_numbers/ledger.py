@@ -407,6 +407,14 @@ def deployment():
     m = rcsv("miracl", "bgem3", "per_lang_A.csv")
     add("bgemMiraclIntEightMax", m[m.method == "int8_deq"].rel_loss.max(), 3, source="miracl/bgem3/per_lang_A.csv int8_deq max rel_loss", claim="G7")
     add("bgemMiraclBinRescoreMax", m[m.method == "bin_gc_rescore40"].rel_loss.max(), 3, source="same bin_gc_rescore40", claim="G8")
+    br = c[c.family == "bin_gc_rescore40"]
+    assert set(br.dataset) == {"miracl", "haystack"} and not br.duplicated(["dataset", "model"]).any()
+    add("nBinRescoreCells", len(br), kind="int", source="ledger.c1_cells() bin_gc_rescore40, MIRACL and haystack cells", claim="G8")
+    add("nBinRescoreModels", br.model.nunique(), kind="int", source="same, models")
+    add_word("nBinRescoreModels")
+    add("binRescoreOtherWorstMin", br[br.model != "e5s"].worst_ret.min(), 3, source="same, lowest worst retention over the models other than mE5-small", claim="G8", note="descriptive")
+    add("eFiveMiraclBinRescoreWorst", br[(br.model == "e5s") & (br.dataset == "miracl")].worst_ret.iloc[0], 3, source="same, mE5-small on MIRACL", note="descriptive")
+    add("eFiveHayBinRescoreWorst", br[(br.model == "e5s") & (br.dataset == "haystack")].worst_ret.iloc[0], 3, source="same, mE5-small on the haystacks", note="descriptive")
     rr = rcsv("rerank", "bgem3", "summary.csv")
     q = rr[(rr.family == "pq") & (rr.budget_bytes == 32) & (rr.k == 100)].iloc[0]
     add("bgemRerankPqThirtyTwoMean", q.mean_ret, 3, source="rerank/bgem3/summary.csv pq32 k100", claim="AI25")
@@ -489,6 +497,9 @@ def e6():
     add("nESixTransmission", int(c.E6a_transmission.sum()), kind="int", source="same", claim="AV4")
     add("nESixTransmissionHolm", int(c.E6a_survives_holm.sum()), kind="int", source="same", claim="AV4")
     add("nESixHide", int(c.E6b_averages_hide_worst.sum()), kind="int", source="same", claim="AV7")
+    r = c[(c.retriever == "e5s") & (c.condition == "bin_gc_rescore40")].iloc[0]
+    assert not r.E6a_testable and r.E6b_averages_hide_worst
+    add("eSixEfiveBinRsDamaged", int(r.E6c_damaged_bh), kind="int", source="same e5s bin_gc_rescore40 E6c_damaged_bh (Table e6 column Damaged)", claim="AV7")
     b = c[(c.retriever == "bgem3") & (c.condition == "pq16")].iloc[0]
     add("eSixBgemPqSixteenMeanDA", 100 * b.mean_dA, 1, "pp", "same bgem3 pq16 mean_dA", claim="AV8")
     add("eSixBgemPqSixteenRho", b.rho, 2, source="same rho")

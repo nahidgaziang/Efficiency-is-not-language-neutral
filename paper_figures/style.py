@@ -11,8 +11,8 @@ FIGDIR = os.path.join(PROJ, "paper_output", "figures")
 PNGDIR = os.path.join(PROJ, "paper_output", "figure_png")
 FONTDIR = os.path.join(HERE, "fonts")
 
-BLUE, ORANGE, AQUA, YELLOW = "#2a78d6", "#eb6834", "#1baf7a", "#eda100"
-INK, INK2, MUTED, GRID, AXIS, BAND = "#0b0b0b", "#52514e", "#898781", "#e1e0d9", "#c3c2b7", "#f3f2ee"
+BLUE, ORANGE, GREEN, RED, PURPLE, BROWN, GRAY = "#1f77b4", "#ff7f0e", "#2ca02c", "#d62728", "#9467bd", "#8c564b", "#7f7f7f"
+BLACK = "#000000"
 WIDTH = 430.0 / 72.27
 
 MODEL_NAMES = {"e5s": "mE5-small", "minilm": "MiniLM-L12", "bgem3": "BGE-M3", "bgem3_allseeds": "BGE-M3",
@@ -25,13 +25,16 @@ def setup():
         if f.endswith(".otf"):
             font_manager.fontManager.addfont(os.path.join(FONTDIR, f))
     plt.rcParams.update({
-        "font.family": "Linux Biolinum O", "font.size": 8, "axes.titlesize": 8.5, "axes.labelsize": 8,
-        "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5, "axes.edgecolor": AXIS,
-        "axes.labelcolor": INK2, "xtick.color": INK2, "ytick.color": INK2, "axes.titlecolor": INK,
-        "axes.grid": True, "grid.color": GRID, "grid.linewidth": 0.5, "axes.axisbelow": True,
-        "axes.spines.top": False, "axes.spines.right": False, "lines.linewidth": 1.4, "lines.markersize": 4,
-        "xtick.major.size": 2.5, "ytick.major.size": 2.5, "xtick.minor.size": 0, "ytick.minor.size": 0,
-        "legend.frameon": False, "legend.handlelength": 2.2, "pdf.fonttype": 42, "savefig.dpi": 300,
+        "font.family": "Linux Biolinum O", "font.size": 8, "axes.titlesize": 8, "axes.labelsize": 8,
+        "xtick.labelsize": 7.5, "ytick.labelsize": 7.5, "legend.fontsize": 7.5, "text.color": BLACK,
+        "axes.edgecolor": BLACK, "axes.labelcolor": BLACK, "xtick.color": BLACK, "ytick.color": BLACK,
+        "axes.titlecolor": BLACK, "axes.linewidth": 0.8, "axes.grid": True, "axes.axisbelow": True,
+        "grid.color": "#d9d9d9", "grid.linewidth": 0.5, "grid.linestyle": "-",
+        "axes.spines.top": True, "axes.spines.right": True, "lines.linewidth": 1.5, "lines.markersize": 4.5,
+        "xtick.direction": "out", "ytick.direction": "out", "xtick.major.size": 3, "ytick.major.size": 3,
+        "xtick.major.width": 0.8, "ytick.major.width": 0.8, "xtick.minor.size": 0, "ytick.minor.size": 0,
+        "legend.frameon": True, "legend.fancybox": True, "legend.framealpha": 0.9, "legend.edgecolor": "0.8",
+        "legend.handlelength": 2.0, "pdf.fonttype": 42, "savefig.dpi": 300,
         "figure.constrained_layout.use": True, "figure.constrained_layout.h_pad": 0.03,
         "figure.constrained_layout.w_pad": 0.03})
 

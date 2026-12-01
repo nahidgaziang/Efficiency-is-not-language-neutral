@@ -36,6 +36,13 @@ on the Dakshina dataset, after screening its text against every test bed. The le
 and the updated figure scripts report its numbers. Version 1.2.0 was not released separately; its changes are part of
 1.3.0.
 
+Version 1.4.0 adds the fifth round of analyses (stage 16): rate calibration of the pooled index with per-language
+budgets, which divides each passage's decoded score by a factor of its budget so that blocks coded at more bits no
+longer win the top-1 by scale alone, and one shared English index for the questions of all 122 Belebele variants, which
+separates the part of the per-language loss that lies in the query embedding from the part that lies in the passages.
+The ledger and a new table script report its numbers; the figure scripts draw in the paper's final color style with the
+same data. See `CHANGELOG.md`.
+
 ## Repository layout
 
 | Path | Content |
@@ -48,7 +55,7 @@ and the updated figure scripts report its numbers. Version 1.2.0 was not release
 | `paper_output/` | created at run time: the ledger, LaTeX tables and macros, and figures (not in the repository) |
 | `EXPERIMENTS/diagnostics/` | two diagnostics of the generated-answer study |
 | `DATA/` | created at run time: datasets, embeddings, reference files (not in the repository) |
-| `RESULTS/` | created at run time: all outputs, including the price analysis in `RESULTS/poln/` and the fourth round in `RESULTS/r4/` (not in the repository) |
+| `RESULTS/` | created at run time: all outputs, including the price analysis in `RESULTS/poln/`, the fourth round in `RESULTS/r4/` and the fifth in `RESULTS/r5/` (not in the repository) |
 
 Scripts locate `DATA/` and `RESULTS/` relative to the repository root. Most scripts refuse to overwrite an existing
 output folder.
@@ -209,6 +216,8 @@ Output folders and run records use these names.
 | R4-P5 | certified per-language budgets on MIRACL and the haystacks |
 | R4-M0 | Dakshina transfer pairs and their screening against the test beds |
 | R4-M1a | transfer probe: ridge map from romanized to native-script embeddings, with Procrustes and wrong-language controls |
+| R5-L1 | rate calibration of the R4-P4 pooled index: decoded scores divided by a factor of each passage's budget (decision) |
+| R5-L2 | one shared English index for the questions of all 122 Belebele variants: the query side of the per-language loss (decision) |
 
 Labels such as `EXPERIMENT_PLAN §26 A2` in output files and in the ledger's `source` column name the section of the
 time-stamped analysis plan under which an analysis was registered (see the paper's section on the analysis plan). The
@@ -769,13 +778,47 @@ python CODE/r4_m1a_haystack.py --summary
 - `r4_m1a_analysis.py` computes the registered endpoints and decisions (`RESULTS/r4/m1a/analysis/`).
 - `r4_m1a_haystack.py` repeats the probe on the haystacks' cross-script groups (`RESULTS/r4/m1a/haystack/`).
 
-### 16. Numbers, tables and figures of the paper
+### 16. Rate calibration of the pooled index and one shared English index
+
+`r5_l1.py` and `r5_l2.py` first check the stored results they extend and stop on a mismatch, write each unit
+atomically, skip finished units on restart, and require `AUDIT_THREADS=4`, the value of the stored runs. No script of
+this stage overwrites a finished output.
+
+```
+for t in minilm e5s bgem3 qwen3e_ep qwen3e4b_ep arcticl2 egemma jinav5; do
+  AUDIT_THREADS=4 python CODE/r5_l1.py $t
+  AUDIT_THREADS=4 python CODE/r5_l2.py $t
+done
+python CODE/r5_l1.py --summary
+python CODE/r5_l2_analysis.py
+```
+
+- `r5_l1.py` reads the pooled-index results of stage 15 (`RESULTS/r4/p4/<model>/`) and the Belebele embeddings. It
+  keeps R4-P4's splits, targets and budget plans and compares three arms: raw scores (R4-P4), scores divided by one
+  minus the quantizer's distortion at the passage's budget, and scores divided by its square root. A positive factor per
+  language block keeps the block's maximum, so each arm is evaluated exactly from R4-P4's stored block statistics. It
+  first reproduces R4-P4's stored fidelity for every row and checks one plan against a direct computation from
+  re-decoded passages. `--summary` writes `RESULTS/r5/l1/summary.csv`, `summary.md` and `decision.json`.
+- `r5_l2.py` indexes the 488 English passages and scores the questions of every Belebele variant against them, with the
+  layers of stages 2, 5 and 15 (PQ, OPQ, int8, binary and TurboQuant-style codes) and their seeds. In every unit the
+  English questions must reproduce the stored own-language English results. Units go to `RESULTS/r5/l2/<model>/units/`;
+  `--max-units N` stops after N units.
+- `r5_l2_analysis.py` applies the registered rule and the order-statistics noise null of stage 9
+  (`CODE/assurance_c1_c2.py`) per model and layer, compares each cell with the own-language cell of stage 9, and writes
+  `RESULTS/r5/l2/cells.csv`, `decision.json` and `summary.md`. `--smoke <folder> <model>` runs it on the units present
+  for one model.
+- `CODE/r5_common.py` holds the shared helpers. Each unit passes through a gate that waits while a local thermal
+  supervisor reports a pause; the supervisor is specific to the machine of the stored runs and is not part of the
+  repository, so the gate passes at once. It never changes a result.
+
+### 17. Numbers, tables and figures of the paper
 
 ```
 python paper_numbers/ledger.py
 python paper_figures/tables.py
 python paper_figures/tables_r3.py
 python paper_figures/tables_r4.py
+python paper_figures/tables_r5.py
 python paper_figures/fig_e1.py
 python paper_figures/fig_e1_dist.py
 python paper_figures/fig_family.py
@@ -790,7 +833,7 @@ python paper_figures/fig_price.py
 python paper_figures/fig_cert.py
 ```
 
-`ledger.py` (with `ledger_r3.py`) computes every number of the paper from `RESULTS/` (including `RESULTS/poln/` and `RESULTS/r4/`), the two diagnostics, a few
+`ledger.py` (with `ledger_r3.py`) computes every number of the paper from `RESULTS/` (including `RESULTS/poln/`, `RESULTS/r4/` and `RESULTS/r5/`), the two diagnostics, a few
 `DATA/` info files and the haystack constants of `CODE/build_haystack.py`, and writes `paper_output/results_ledger.csv` (value, rounding, source file and claim of each number)
 and `paper_output/generated/results.tex` (one LaTeX macro per number). The table scripts write LaTeX tables to
 `paper_output/generated/`; the figure scripts write PDF figures to `paper_output/figures/` and PNG previews to

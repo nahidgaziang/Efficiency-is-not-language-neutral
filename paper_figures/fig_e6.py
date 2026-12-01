@@ -2,9 +2,9 @@ import os
 import pandas as pd
 from matplotlib.lines import Line2D
 from matplotlib.patches import Patch
-from style import BLUE, ORANGE, AQUA, GRID, INK2, RESULTS, figure, save, setup
+from style import BLUE, ORANGE, GREEN, GRAY, RESULTS, figure, save, setup
 
-CONDS = [("pq16", "PQ16", BLUE, "o"), ("opq16", "OPQ16", ORANGE, "s"), ("pca64", "PCA-64", AQUA, "^")]
+CONDS = [("pq16", "PQ16", BLUE, "o"), ("opq16", "OPQ16", ORANGE, "s"), ("pca64", "PCA-64", GREEN, "^")]
 RUN = os.path.join(RESULTS, "rag_analysis", "e6_v2_20261015")
 
 
@@ -15,18 +15,18 @@ def main():
     fig, axes = figure(2.5, ncols=2, sharey=True)
     for ax, tag, name, role in ((axes[0], "e5s", "mE5-small", "exploratory"), (axes[1], "bgem3", "BGE-M3", "confirmatory")):
         d = g[(g.retriever == tag) & g.eligible]
-        ax.axhspan(-1, 1, color=GRID, alpha=0.6, lw=0, zorder=0)
+        ax.axhspan(-1, 1, color=GRAY, alpha=0.15, lw=0, zorder=0)
         for cond, lab, col, mk in CONDS:
             s = d[d.condition == cond]
-            ax.scatter(100 * s.dR, 100 * s.dA, s=14, color=col, marker=mk, alpha=0.9, edgecolors="white", linewidths=0.4, zorder=3)
+            ax.scatter(100 * s.dR, 100 * s.dA, s=14, color=col, marker=mk, alpha=0.85, lw=0, zorder=3)
         rho = "; ".join(f"{lab} {cells.loc[(tag, cond)].rho:.2f}" for cond, lab, _, _ in CONDS)
         n = int(cells.loc[(tag, "pq16")].eligible_groups)
         ax.set_title(f"{name}, {role} ({n} groups)\n" + r"$\rho$: " + rho, fontsize=8, linespacing=1.3)
         ax.set_xlabel("retrieval loss (percentage points of top-1 hits)")
         ax.set_xlim(left=0)
     axes[0].set_ylabel("answer loss (percentage points of accuracy)")
-    handles = [Line2D([], [], color=c, marker=m, ls="", ms=4.2, label=l) for _, l, c, m in CONDS]
-    handles.append(Patch(color=GRID, alpha=0.6, label="within the reader's 1-point noise floor"))
+    handles = [Line2D([], [], color=c, marker=m, ls="", ms=4.4, label=l) for _, l, c, m in CONDS]
+    handles.append(Patch(color=GRAY, alpha=0.25, label="within ±1 point: the reader's run-to-run variation"))
     fig.legend(handles=handles, loc="outside upper center", ncol=4)
     save(fig, "fig_e6")
 
