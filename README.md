@@ -1,7 +1,7 @@
 # Efficiency Is Not Language-Neutral
 
-Code for the study *Efficiency Is Not Language-Neutral: Per-Language Auditing and Calibration of Multilingual Dense
-Retrieval* (manuscript submitted to ACM Transactions on Information Systems).
+Code for the study *Efficiency Is Not Language-Neutral: Auditing and Calibrating Multilingual Dense Retrieval*
+(manuscript submitted to ACM Transactions on Information Systems).
 
 Authors: Nahid Gazi ([ORCID 0009-0006-1661-9985](https://orcid.org/0009-0006-1661-9985)), Tanzim Hasan Prappo
 ([ORCID 0009-0006-7898-7249](https://orcid.org/0009-0006-7898-7249)) and M. Shahidur Rahman

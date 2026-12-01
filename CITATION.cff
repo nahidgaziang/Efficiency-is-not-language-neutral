@@ -1,6 +1,6 @@
 cff-version: 1.2.0
 message: "If you use this code, please cite it as below."
-title: "Efficiency Is Not Language-Neutral: code for per-language auditing and calibration of multilingual dense retrieval"
+title: "Efficiency Is Not Language-Neutral: code for auditing and calibrating multilingual dense retrieval"
 authors:
   - family-names: Gazi
     given-names: Nahid
